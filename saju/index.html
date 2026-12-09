@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>만세력 - 사주팔자 무료 조회 · 대운 · 오행 | 결앱스</title>
+<meta name="description" content="생년월일과 태어난 시각으로 사주 네 기둥(년주·월주·일주·시주), 십성, 지장간, 12운성, 오행 개수, 대운과 세운을 계산합니다. 절입 시각을 천문 계산으로 1분 안까지 맞추고, 출생지 경도 보정과 서머타임까지 반영해요.">
+<link rel="canonical" href="https://monggus.github.io/calc/saju/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="만세력 - 사주팔자 무료 조회">
+<meta property="og:description" content="네 기둥, 십성, 오행, 대운까지. 가입 없이 바로.">
+<meta property="og:url" content="https://monggus.github.io/calc/saju/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#f6f1e9">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebApplication","name":"만세력 - 사주팔자 조회","url":"https://monggus.github.io/calc/saju/","applicationCategory":"LifestyleApplication","operatingSystem":"Any","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"결앱스"}},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"태어난 시를 모르면 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"'시간 모름'을 켜면 년주·월주·일주 세 기둥만 보여 줍니다. 다만 절입일(절기가 바뀌는 날)에 태어났다면 몇 시였는지에 따라 월주가 달라질 수 있어 따로 알려 드립니다."}},
+  {"@type":"Question","name":"경도 보정은 왜 하나요?","acceptedAnswer":{"@type":"Answer","text":"한국 표준시는 동경 135도(일본 아카시) 기준이라 서울의 실제 해 시각보다 약 32분 빠릅니다. 사주의 시는 해의 위치로 나누므로 출생지 경도만큼 시계를 되돌려 계산합니다. 부산은 약 24분, 목포는 약 34분입니다."}},
+  {"@type":"Question","name":"다른 만세력과 시주가 달라요.","acceptedAnswer":{"@type":"Answer","text":"대부분 설정 차이입니다. 경도 보정을 하는지, 23시~24시 출생을 그날로 보는지(야자시) 다음 날로 보는지(통자시)에 따라 시주나 일주가 바뀝니다. 아래 '계산 방식'에서 바꿔 볼 수 있습니다."}},
+  {"@type":"Question","name":"1980년대에 태어났는데 서머타임도 반영되나요?","acceptedAnswer":{"@type":"Answer","text":"네. 1948~1960년, 1987~1988년 한국 서머타임 기간과 1954~1961년 표준시(UTC+8:30) 변경을 반영해 시계 시각에서 자동으로 빼고 계산합니다."}}
+ ]}
+]}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="../">결앱스 계산기</a><a href="../lunar/">음력 변환</a></header>
+
+<h1>만세력</h1>
+<p class="lead">태어난 날과 시각을 넣으면 사주 네 기둥과 대운을 바로 세워 드려요.</p>
+
+<div class="card">
+  <div class="seg" role="radiogroup" aria-label="달력">
+    <label><input type="radio" name="cal" value="s" checked><span>양력</span></label>
+    <label><input type="radio" name="cal" value="l"><span>음력</span></label>
+    <label><input type="radio" name="cal" value="ll"><span>음력 윤달</span></label>
+  </div>
+  <div class="row">
+    <div><label for="y">년</label><input type="number" id="y" min="1900" max="2100" inputmode="numeric" value="1990"></div>
+    <div><label for="m">월</label><select id="m"></select></div>
+    <div><label for="d">일</label><select id="d"></select></div>
+  </div>
+  <div class="row">
+    <div><label for="t">태어난 시각</label><input type="time" id="t" value="12:00"></div>
+    <div><label for="g">성별</label><div class="seg" id="g"><label><input type="radio" name="sex" value="f" checked><span>여</span></label><label><input type="radio" name="sex" value="m"><span>남</span></label></div></div>
+  </div>
+  <label class="check"><input type="checkbox" id="unk"> 시간 모름</label>
+  <label for="place">태어난 곳</label>
+  <select id="place"></select>
+  <details class="adv"><summary>계산 방식</summary>
+    <label for="corr">시각 보정</label>
+    <select id="corr"><option value="longitude">경도 보정 (출생지 해 시각, 기본)</option><option value="trueSolar">진태양시 (경도 + 균시차)</option><option value="none">보정 안 함 (표준시 그대로)</option></select>
+    <label for="zasi">23시~24시 출생</label>
+    <select id="zasi"><option value="unified">다음 날로 봄 (통자시, 기본)</option><option value="split">그날로 봄 (야자시)</option></select>
+  </details>
+  <div id="out" class="result" aria-live="polite"></div>
+</div>
+
+<a class="app" href="https://apps.apple.com/kr/app/id6828821882">
+  <img src="../assets/ilgyeol.png" alt="" width="56" height="56">
+  <div><b>음력 생일·제사를 해마다 알아서 넣는 캘린더, 일결</b><span>"매년 음력 3월 2일"처럼 한 줄로 쓰면 해마다 양력 날짜를 찾아 넣어요.</span></div>
+</a>
+
+<h2>어떻게 계산하나요</h2>
+<p>년주와 월주는 음력이 아니라 절기로 나눠요. 한 해는 입춘에, 한 달은 경칩·청명 같은 '절'에 바뀝니다. 그 시각을 태양 위치 공식(VSOP87)으로 구해서 한국천문연구원 표와 1분 안에서 맞췄어요. 입춘 하루 전에 태어났다면 띠도 전년도 띠예요.</p>
+<p>일주는 날짜마다 60갑자가 하나씩 돌아가고, 시주는 두 시간씩 12개로 나눠요. 이때 시계 시각이 아니라 태어난 곳의 해 시각을 써서, 서울이면 32분쯤 앞당겨 계산합니다. 대운은 남자 양년생·여자 음년생이면 다음 절까지, 반대면 지난 절까지의 날 수를 3으로 나눠 시작 나이를 정해요.</p>
+<p>외부 만세력(lunar_python) 5,000건과 대조해 네 기둥이 모두 같았어요. 풀이나 점수는 학파마다 달라 넣지 않았고, 계산 결과만 보여 드립니다.</p>
+
+<h2>자주 묻는 것</h2>
+<details><summary>태어난 시를 모르면 어떻게 하나요?</summary><p>'시간 모름'을 켜면 년주·월주·일주 세 기둥만 보여 드려요. 다만 절입일에 태어났다면 몇 시였는지에 따라 월주가 달라질 수 있어 결과 아래에 따로 알려 드립니다.</p></details>
+<details><summary>경도 보정은 왜 하나요?</summary><p>한국 표준시는 동경 135도(일본 아카시) 기준이라 서울의 실제 해 시각보다 32분쯤 빨라요. 사주의 시는 해의 위치로 나누니까 출생지 경도만큼 시계를 되돌려 계산합니다. 부산은 24분, 목포는 34분쯤이에요.</p></details>
+<details><summary>다른 만세력과 시주가 달라요.</summary><p>대부분 설정 차이예요. 경도 보정을 하는지, 23시~24시 출생을 그날로 보는지(야자시) 다음 날로 보는지(통자시)에 따라 시주나 일주가 바뀝니다. 위 '계산 방식'에서 바꿔 보세요. 홀수 시 정각 앞뒤 30분 안에 태어났다면 특히 차이가 나기 쉬워요.</p></details>
+<details><summary>1980년대에 태어났는데 서머타임도 반영되나요?</summary><p>네. 1948~1960년, 1987~1988년 서머타임 기간과 1954~1961년 표준시(UTC+8:30) 변경을 반영해서 시계 시각에서 자동으로 빼고 계산해요.</p></details>
+<details><summary>넣은 생일이 저장되나요?</summary><p>아니요. 계산은 이 브라우저 안에서만 하고, 서버로 보내거나 주소창에 남기지 않아요.</p></details>
+
+<footer>
+  <p><a href="../">결앱스 계산기</a> · <a href="../lunar/">음력 양력 변환기</a> · <a href="../dday/">D-day 계산기</a> · <a href="../period/">생리주기 계산기</a></p>
+  <p>계산은 이 브라우저 안에서만 합니다. 문의 gyeolapps@gmail.com</p>
+</footer>
+</div>
+
+<script src="../assets/lunar.js"></script>
+<script src="../assets/saju.js"></script>
+<script src="../assets/date.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), S = window.Saju, Lu = window.Lunar;
+  const PLACES = [['서울',126.98],['부산',129.08],['대구',128.60],['인천',126.70],['광주',126.85],['대전',127.38],['울산',129.31],['세종',127.29],['수원',127.03],['성남',127.13],['고양',126.83],['용인',127.18],['의정부',127.03],['춘천',127.73],['원주',127.95],['강릉',128.90],['속초',128.59],['청주',127.49],['충주',127.93],['천안',127.15],['공주',127.12],['전주',127.15],['완주',127.16],['익산',126.96],['군산',126.74],['정읍',126.86],['남원',127.39],['목포',126.39],['여수',127.66],['순천',127.49],['포항',129.37],['경주',129.22],['안동',128.73],['구미',128.34],['창원',128.68],['진주',128.11],['김해',128.89],['통영',128.43],['제주',126.53],['서귀포',126.56],['평양',125.75],['개성',126.55]];
+  PLACES.forEach(([n, l], i) => $('place').add(new Option(n, i)));
+  for (let i = 1; i <= 12; i++) $('m').add(new Option(i + '월', i));
+  for (let i = 1; i <= 31; i++) $('d').add(new Option(i + '일', i));
+  $('m').value = 1; $('d').value = 1;
+
+  const pad = n => String(n).padStart(2, '0');
+  const kst = ms => { const t = new Date(ms + 9 * 3600000); return `${t.getUTCFullYear()}년 ${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`; };
+  const cell = (p, which, me) => {
+    if (!p) return `<td class="gz none">?</td>`;
+    const ch = which === 's' ? S.STEM_H[p.s] : S.BR_H[p.b], ko = which === 's' ? S.STEM[p.s] : S.BR[p.b];
+    const el = which === 's' ? S.stemEl(p.s) : S.BR_EL[p.b];
+    return `<td class="gz e${el}${me ? ' me' : ''}">${ch}<small>${ko}·${S.EL[el]}</small></td>`;
+  };
+
+  function run() {
+    const o = $('out'), cal = document.querySelector('[name=cal]:checked').value;
+    const unk = $('unk').checked; $('t').disabled = unk;
+    const [hh, mm] = ($('t').value || '12:00').split(':').map(Number);
+    const pl = PLACES[+$('place').value];
+    const input = { year: +$('y').value, month: +$('m').value, day: +$('d').value, lunar: cal !== 's', leap: cal === 'll',
+      hour: unk ? null : hh, minute: unk ? 0 : mm, male: document.querySelector('[name=sex]:checked').value === 'm', longitude: pl[1] };
+    if (!(input.year >= 1900 && input.year <= 2100)) { o.innerHTML = '<p class="err">1900년부터 2100년까지 계산할 수 있어요.</p>'; return; }
+    if (input.lunar && input.leap) {
+      const lm = Lu.leapMonthOf(input.year);
+      if (lm !== input.month) { o.innerHTML = `<p class="err">${input.year}년에는 윤${input.month}월이 없어요.${lm ? ` 그해 윤달은 윤${lm}월이에요.` : ' 그해에는 윤달이 없어요.'}</p>`; return; }
+    }
+    let c;
+    try { c = S.chart(input, { correction: $('corr').value, zasi: $('zasi').value }); }
+    catch (e) { o.innerHTML = `<p class="err">${D.esc(e.message)}</p>`; return; }
+
+    const me = c.day.s, P = [c.hour, c.day, c.month, c.year], T = ['시주', '일주', '월주', '년주'];
+    const god = (p, w, i) => !p ? '' : (w === 's' ? (i === 1 ? '나(일간)' : S.tenGod(p.s, me)) : S.tenGod(S.HIDDEN[p.b][S.HIDDEN[p.b].length - 1][0], me));
+    const row = f => P.map(f).join('');
+    const sd = D.fromYMD(c.solar.year, c.solar.month, c.solar.day);
+    const L = c.lunar;
+    const head = `<p><b>양력</b> ${D.ko(sd)}${unk ? '' : ' ' + pad(hh) + ':' + pad(mm)} · <b>음력</b> ${L.year}년 ${L.leap ? '윤' : ''}${L.month}월 ${L.day}일</p>
+      <p class="muted">${S.STEM[c.year.s]}${S.BR[c.year.b]}년생 ${S.ANIMAL[c.year.b]}띠${c.local ? ` · 계산에 쓴 시각 ${pad(c.local.h)}:${pad(c.local.m)} (${pl[0]}, ${c.correction >= 0 ? '+' : '−'}${Math.round(Math.abs(c.correction))}분)` : ''}</p>`;
+    const table = `<table class="wonguk">
+      <tr>${T.map(t => `<th>${t}</th>`).join('')}</tr>
+      <tr>${row((p, i) => `<td>${god(p, 's', i)}</td>`)}</tr>
+      <tr>${row((p, i) => cell(p, 's', i === 1))}</tr>
+      <tr>${row(p => cell(p, 'b'))}</tr>
+      <tr>${row((p, i) => `<td>${god(p, 'b', i)}</td>`)}</tr>
+      <tr>${row(p => `<td>${p ? S.HIDDEN[p.b].map(h => S.STEM_H[h[0]]).join(' ') : ''}</td>`)}</tr>
+      <tr>${row(p => `<td>${p ? S.stage(me, p.b) : ''}</td>`)}</tr>
+    </table>
+    <p class="muted" style="margin-top:6px">위에서부터 십성 · 천간 · 지지 · 십성 · 지장간 · 12운성(일간 기준)</p>`;
+
+    const cnt = [0, 0, 0, 0, 0];
+    P.forEach(p => { if (p) { cnt[S.stemEl(p.s)]++; cnt[S.BR_EL[p.b]]++; } });
+    const tot = cnt.reduce((a, b) => a + b, 0), max = Math.max(...cnt);
+    const bars = `<div class="bars">${cnt.map((n, i) => `<span>${S.EL[i]}(${S.EL_H[i]})</span><i class="e${i}" style="width:${max ? n / max * 100 : 0}%"></i><b>${n}</b>`).join('')}</div>
+      <p class="muted">${tot}글자 중 ${cnt.map((n, i) => n === 0 ? S.EL[i] : '').filter(Boolean).join('·') ? `없는 오행: ${cnt.map((n, i) => n === 0 ? S.EL[i] : '').filter(Boolean).join('·')}` : '다섯 오행이 모두 있어요'} · 일간 ${S.STEM[me]}${S.EL[S.stemEl(me)]}</p>`;
+
+    const thisYear = D.toYMD(D.today()).year, dw = c.daewoon;
+    const cur = dw.periods.filter(x => x.year <= thisYear).pop();
+    const dws = `<div class="scroll">${dw.periods.map(x => `<div class="dw${x === cur ? ' now' : ''}">${x.age}세<b>${S.hanja(x.p)}</b>${S.tenGod(x.p.s, me)}<br>${x.year}~</div>`).join('')}</div>
+      <p class="muted">대운수 ${dw.number} · ${dw.forward ? '순행' : '역행'} · 정밀 시작 나이 ${dw.preciseAge.toFixed(1)}세. 나이는 만 나이, 해는 양력 기준이에요.</p>`;
+    const sw = [];
+    for (let y = thisYear; y < thisYear + 10; y++) { const p = S.yearPillar(y); sw.push(`<div class="dw${y === thisYear ? ' now' : ''}">${y}<b>${S.hanja(p)}</b>${S.tenGod(p.s, me)}<br>${y - c.solar.year}세</div>`); }
+
+    o.innerHTML = head + table
+      + `<h3>오행</h3>${bars}`
+      + `<h3>대운</h3>${dws}`
+      + `<h3>세운 (해마다 바뀌는 운)</h3><div class="scroll">${sw.join('')}</div><p class="muted">세운은 그해 입춘부터 적용돼요.</p>`
+      + `<h3>태어난 달의 절기</h3><p class="muted">${c.prevJie.name} ${kst(c.prevJie.ms)} ~ ${c.nextJie.name} ${kst(c.nextJie.ms)} (한국 시각)</p>`
+      + (c.notes.length ? `<ul class="notes">${c.notes.map(n => `<li>${n}</li>`).join('')}</ul>` : '');
+    o.querySelectorAll('.scroll').forEach(sc => { const n = sc.querySelector('.now'); if (n) sc.scrollLeft = Math.max(0, n.offsetLeft - sc.offsetLeft - 80); });
+  }
+  document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', run));
+  document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(el => el.addEventListener('change', run));
+  run();
+})();
+</script>
+</body>
+</html>
