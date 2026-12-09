@@ -76,7 +76,7 @@ footer a { color: var(--sub); }
 .card > .seg { margin-bottom: 6px; }
 .seg label { flex: 1; margin: 0; }
 .seg input { position: absolute; opacity: 0; }
-.seg span { display: block; text-align: center; padding: 11px 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--sub); cursor: pointer; }
+.seg span { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--sub); cursor: pointer; }
 .seg input:checked + span { border-color: var(--accent); color: var(--accent); font-weight: 700; background: var(--accent-soft); }
 input[type=time] { display: block; width: 100%; min-width: 0; max-width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 17px; min-height: 48px; appearance: none; -webkit-appearance: none; }
 input[type=date] { display: block; min-width: 0; max-width: 100%; }
@@ -103,3 +103,5 @@ input::-webkit-date-and-time-value { text-align: left; margin: 0; }
   .seg span, input[type=time] { background: #2b2925; color: var(--ink); }
   .dw { background: #2b2925; }
 }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; }
