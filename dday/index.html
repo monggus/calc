@@ -39,26 +39,30 @@
 </div>
 
 <div class="card" data-p="dd">
-  <label for="target">목표 날짜</label>
-  <input type="date" id="target">
+  <div class="step"><b>1</b>목표 날짜 <small>시험일, 여행일, 생일 등</small></div>
+  <input type="date" id="target" aria-label="목표 날짜">
+  <button type="button" class="btn go">며칠 남았는지 보기</button>
   <div id="o1" class="result" aria-live="polite"></div>
 </div>
 
 <div class="card" data-p="nth" hidden>
-  <label for="start">시작한 날 (사귄 날, 태어난 날 등)</label>
-  <input type="date" id="start">
-  <label class="check"><input type="checkbox" id="one" checked> 시작일을 1일로 세기</label>
+  <div class="step"><b>1</b>시작한 날 <small>사귄 날, 태어난 날 등</small></div>
+  <input type="date" id="start" aria-label="시작한 날">
+  <label class="check"><input type="checkbox" id="one" checked> 시작한 날을 1일째로 세기 (보통 이렇게 세요)</label>
+  <button type="button" class="btn go">며칠째인지 보기</button>
   <div id="o2" class="result" aria-live="polite"></div>
 </div>
 
 <div class="card" data-p="add" hidden>
-  <label for="base">기준 날짜</label>
-  <input type="date" id="base">
+  <div class="step"><b>1</b>기준 날짜</div>
+  <input type="date" id="base" aria-label="기준 날짜">
+  <div class="step"><b>2</b>얼마나, 어느 쪽으로</div>
   <div class="row">
-    <div><label for="num">얼마나</label><input type="number" id="num" value="30" min="0" max="100000" inputmode="numeric"></div>
+    <div><label for="num">숫자</label><input type="number" id="num" value="30" min="0" max="100000" inputmode="numeric"></div>
     <div><label for="unit">단위</label><select id="unit"><option value="d">일</option><option value="w">주</option><option value="m">개월</option><option value="y">년</option></select></div>
     <div><label for="dir">방향</label><select id="dir"><option value="1">뒤</option><option value="-1">전</option></select></div>
   </div>
+  <button type="button" class="btn go">날짜 계산하기</button>
   <div id="o3" class="result" aria-live="polite"></div>
 </div>
 
@@ -92,7 +96,7 @@
   }
   function dd() {
     const n = D.parse($('target').value), o = $('o1'), today = D.today();
-    if (n == null) { o.innerHTML = ''; return; }
+    if (n == null) { o.innerHTML = '<p class="err">목표 날짜를 골라 주세요.</p>'; return; }
     const diff = n - today;
     o.innerHTML = `<div class="big"><em>${dlabel(diff)}</em></div>
       <p>${D.ko(n)}${diff === 0 ? '은 오늘이에요.' : diff > 0 ? `까지 ${diff}일 남았어요 (${weeks(diff)}).` : `에서 ${-diff}일 지났어요 (${weeks(diff)}).`}</p>
@@ -101,7 +105,7 @@
   }
   function nth() {
     const s = D.parse($('start').value), o = $('o2'), today = D.today(), one = $('one').checked;
-    if (s == null) { o.innerHTML = ''; return; }
+    if (s == null) { o.innerHTML = '<p class="err">시작한 날을 골라 주세요.</p>'; return; }
     const k = one ? 1 : 0, cnt = today - s + k;
     const marks = [];
     [50, 100, 200, 300, 365, 500, 1000, 2000, 3000].forEach(x => marks.push({ name: `${x}일`, n: s + x - k }));
@@ -119,7 +123,8 @@
   }
   function add() {
     const b = D.parse($('base').value), o = $('o3'), num = Math.floor(+$('num').value), unit = $('unit').value, dir = +$('dir').value;
-    if (b == null || !(num >= 0)) { o.innerHTML = ''; return; }
+    if (b == null) { o.innerHTML = '<p class="err">기준 날짜를 골라 주세요.</p>'; return; }
+    if (!(num >= 0)) { o.innerHTML = '<p class="err">숫자를 넣어 주세요.</p>'; return; }
     let r;
     if (unit === 'd') r = b + dir * num; else if (unit === 'w') r = b + dir * num * 7; else r = addMonths(b, dir * num * (unit === 'y' ? 12 : 1));
     const ry = D.toYMD(r).year;
@@ -132,18 +137,23 @@
   function show(t) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
     document.querySelectorAll('[data-p]').forEach(c => c.hidden = c.dataset.p !== t);
-    run[t]();
+    if (shown[t]) run[t]();
   }
+  const shown = {};
+  const go = t => { shown[t] = true; run[t](); };
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
-  $('target').addEventListener('input', dd);
-  ['start', 'one'].forEach(id => $(id).addEventListener('input', nth));
-  ['base', 'num', 'unit', 'dir'].forEach(id => $(id).addEventListener('input', add));
+  document.querySelectorAll('[data-p] .go').forEach(b => b.addEventListener('click', () => go(b.closest('[data-p]').dataset.p)));
+  const live = t => () => { if (shown[t]) run[t](); };
+  $('target').addEventListener('input', live('dd'));
+  ['start', 'one'].forEach(id => $(id).addEventListener('input', live('nth')));
+  ['base', 'num', 'unit', 'dir'].forEach(id => $(id).addEventListener('input', live('add')));
   const p = D.getParams(), today = D.today();
-  $('target').value = p.t === 'dd' && p.date ? p.date : D.iso(addMonths(today, 1));
-  $('start').value = p.t === 'nth' && p.date ? p.date : D.iso(today - 30);
+  $('target').value = p.t === 'dd' && p.date ? p.date : '';
+  $('start').value = p.t === 'nth' && p.date ? p.date : '';
   $('one').checked = !(p.t === 'nth' && p.one === '0');
   $('base').value = p.t === 'add' && p.date ? p.date : D.iso(today);
   if (p.t === 'add') { if (p.n) $('num').value = p.n; if (p.u) $('unit').value = p.u; if (p.dir) $('dir').value = p.dir; }
+  if (run[p.t] && p.date) shown[p.t] = true;      // 공유받은 링크면 바로 결과
   show(run[p.t] ? p.t : 'dd');
 })();
 </script>
