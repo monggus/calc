@@ -114,7 +114,7 @@
   const pad = n => String(n).padStart(2, '0');
   const kst = ms => { const t = new Date(ms + 9 * 3600000); return `${t.getUTCFullYear()}년 ${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`; };
   const cell = (p, which, me) => {
-    if (!p) return `<td class="gz none">?</td>`;
+    if (!p) return which === 's' ? `<td class="gz none" rowspan="2">시간<br>모름</td>` : '';
     const ch = which === 's' ? S.STEM_H[p.s] : S.BR_H[p.b], ko = which === 's' ? S.STEM[p.s] : S.BR[p.b];
     const el = which === 's' ? S.stemEl(p.s) : S.BR_EL[p.b];
     return `<td class="gz e${el}${me ? ' me' : ''}">${ch}<small>${ko}·${S.EL[el]}</small></td>`;
@@ -174,15 +174,30 @@
     const cur = dw.periods.filter(x => x.year <= thisYear).pop();
     const dws = `<div class="scroll">${dw.periods.map(x => `<div class="dw${x === cur ? ' now' : ''}">${x.age}세<b>${S.hanja(x.p)}</b>${S.tenGod(x.p.s, me)}<br>${x.year}~</div>`).join('')}</div>
       <p class="muted">대운수 ${dw.number} · ${dw.forward ? '순행' : '역행'} · 정밀 시작 나이 ${dw.preciseAge.toFixed(1)}세. 나이는 만 나이, 해는 양력 기준이에요.</p>`;
+    // 시를 모를 때: 시주 후보 12가지(시계 시각 범위로)
+    let cand = '';
+    if (!c.hour) {
+      const hm = x => { x = ((Math.round(x) % 1440) + 1440) % 1440; return pad(Math.floor(x / 60)) + ':' + pad(x % 60); };
+      const corr = c.correction;      // 계산 시각 − 시계 시각(분)
+      const items = [];
+      for (let b = 0; b < 12; b++) {
+        const st = b * 120 - 60 - corr, mid = (b === 0 ? 30 : b * 120) - corr;
+        const hp = S.mk(me * 2 + b, b);
+        items.push(`<button type="button" class="dw cand" data-t="${hm(mid)}">${S.BR[b]}시<br>${hm(st)}~${hm(st + 119)}<b>${S.hanja(hp)}</b>${S.tenGod(hp.s, me)}</button>`);
+      }
+      cand = `<h3>시주 후보</h3><p class="muted" style="margin:0">태어난 시에 따라 시주가 이 12가지 중 하나가 돼요. 시각은 ${pl[0]} 기준 시계 시각이에요. 짐작 가는 칸을 누르면 그 시각으로 다시 계산해요.</p>
+        <div class="cands">${items.join('')}</div><p class="muted">자시는 0시~1시 기준이에요. 밤 11시대에 태어났다면 날이 바뀌어 일주도 달라질 수 있어요.</p>`;
+    }
     const sw = [];
     for (let y = thisYear; y < thisYear + 10; y++) { const p = S.yearPillar(y); sw.push(`<div class="dw${y === thisYear ? ' now' : ''}">${y}<b>${S.hanja(p)}</b>${S.tenGod(p.s, me)}<br>${y - c.solar.year}세</div>`); }
 
     o.innerHTML = head + table
-      + `<h3>오행</h3><p class="muted" style="margin:0">여덟 글자에 나무·불·흙·쇠·물 기운이 몇 개씩 있는지예요.</p>${bars}`
+      + cand + `<h3>오행</h3><p class="muted" style="margin:0">${c.hour ? '여덟' : '시주를 뺀 여섯'} 글자에 나무·불·흙·쇠·물 기운이 몇 개씩 있는지예요.</p>${bars}`
       + `<h3>대운</h3><p class="muted" style="margin:0">10년마다 바뀌는 큰 흐름이에요. 지금 칸에 테두리가 있어요.</p>${dws}`
       + `<h3>세운 (해마다 바뀌는 운)</h3><div class="scroll">${sw.join('')}</div><p class="muted">세운은 그해 입춘부터 적용돼요.</p>`
       + `<h3>태어난 달의 절기</h3><p class="muted">${c.prevJie.name} ${kst(c.prevJie.ms)} ~ ${c.nextJie.name} ${kst(c.nextJie.ms)} (한국 시각)</p>`
       + (c.notes.length ? `<ul class="notes">${c.notes.map(n => `<li>${n}</li>`).join('')}</ul>` : '');
+    o.querySelectorAll('.cand').forEach(b => b.addEventListener('click', () => { $('unk').checked = false; $('t').value = b.dataset.t; run(false); $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
     o.querySelectorAll('.scroll').forEach(sc => { const n = sc.querySelector('.now'); if (n) sc.scrollLeft = Math.max(0, n.offsetLeft - sc.offsetLeft - 80); });
   }
   $('f').addEventListener('submit', e => { e.preventDefault(); run(true); if (shown) $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }); });

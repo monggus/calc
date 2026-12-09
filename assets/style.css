@@ -90,7 +90,7 @@ input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .wonguk td.gz { font-size: 30px; font-weight: 700; line-height: 1.1; padding: 10px 0 8px; border-radius: 12px; color: #fff; }
 .wonguk td.gz small { display: block; font-size: 12px; font-weight: 500; opacity: .9; margin-top: 2px; }
 .wonguk td.me { box-shadow: 0 0 0 2px var(--ink); }
-.wonguk td.none { background: var(--line); color: var(--sub); font-size: 15px; }
+.wonguk td.none { background: transparent; border: 1.5px dashed var(--line); color: var(--sub); font-size: 14px; font-weight: 600; line-height: 1.5; }
 .e0 { background: #3f8f5a; } .e1 { background: #d2513f; } .e2 { background: #c99a2e; } .e3 { background: #8d939b; } .e4 { background: #2f4a6b; }
 .bars { display: grid; grid-template-columns: 52px 1fr 28px; gap: 8px 10px; align-items: center; font-size: 14px; margin-top: 6px; }
 .bars i { display: block; height: 12px; border-radius: 6px; min-width: 3px; }
@@ -124,3 +124,8 @@ input:disabled { opacity: .45; }
 select:required:invalid { color: #a8a196; }
 .btn.go { margin-top: 14px; }
 [data-p] .result:empty { display: none; }
+button.dw { border: 0; font: inherit; font-size: 12px; cursor: pointer; width: 92px; color: var(--sub); }
+button.dw:active { outline: 2px solid var(--accent); }
+.cands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.cands button.dw { width: auto; font-size: 11.5px; padding: 8px 2px; }
+.cands button.dw b { font-size: 19px; }
