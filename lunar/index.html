@@ -40,26 +40,31 @@
 </div>
 
 <div class="card" data-p="s2l">
-  <label for="sdate">양력 날짜</label>
-  <input type="date" id="sdate" min="1900-01-31" max="2100-12-31">
+  <div class="step"><b>1</b>양력 날짜</div>
+  <input type="date" id="sdate" min="1900-01-31" max="2100-12-31" aria-label="양력 날짜">
+  <button type="button" class="btn go">음력으로 바꾸기</button>
   <div id="o1" class="result" aria-live="polite"></div>
 </div>
 
 <div class="card" data-p="l2s" hidden>
-  <div class="row">
-    <div><label for="ly">음력 연도</label><input type="number" id="ly" min="1900" max="2099" inputmode="numeric"></div>
-    <div><label for="lm">월</label><select id="lm"></select></div>
-    <div><label for="ld">일</label><select id="ld"></select></div>
+  <div class="step"><b>1</b>음력 날짜</div>
+  <input type="number" id="ly" min="1900" max="2099" inputmode="numeric" placeholder="음력 년도 (예: 1990)" aria-label="음력 년도">
+  <div class="row" style="margin-top:8px">
+    <div><select id="lm" aria-label="월" required><option value="">월</option></select></div>
+    <div><select id="ld" aria-label="일" required><option value="">일</option></select></div>
   </div>
-  <label class="check"><input type="checkbox" id="leap"> 윤달</label>
+  <label class="check"><input type="checkbox" id="leap"> 윤달이에요</label>
+  <button type="button" class="btn go">양력으로 바꾸기</button>
   <div id="o2" class="result" aria-live="polite"></div>
 </div>
 
 <div class="card" data-p="bd" hidden>
+  <div class="step"><b>1</b>음력 생일 <small>해마다 같은 음력 날짜</small></div>
   <div class="row">
-    <div><label for="bm">음력 생일 월</label><select id="bm"></select></div>
-    <div><label for="bdd">일</label><select id="bdd"></select></div>
+    <div><select id="bm" aria-label="음력 생일 월" required><option value="">월</option></select></div>
+    <div><select id="bdd" aria-label="음력 생일 일" required><option value="">일</option></select></div>
   </div>
+  <button type="button" class="btn go">앞으로 10년 양력 날짜 보기</button>
   <div id="o3" class="result" aria-live="polite"></div>
 </div>
 
@@ -97,7 +102,7 @@
 
   function s2l() {
     const n = D.parse($('sdate').value), o = $('o1');
-    if (n == null) { o.innerHTML = ''; return; }
+    if (n == null) { o.innerHTML = '<p class="err">양력 날짜를 골라 주세요.</p>'; return; }
     const s = D.toYMD(n);
     if (s.year < 1900 || s.year > 2100 || (s.year === 1900 && s.month === 1)) { o.innerHTML = '<p class="err">1900년 1월 31일부터 2100년까지만 계산할 수 있어요.</p>'; return; }
     const r = Lunar.toLunar(s.year, s.month, s.day);
@@ -108,6 +113,7 @@
   }
   function l2s() {
     const y = +$('ly').value, m = +$('lm').value, d = +$('ld').value, leap = $('leap').checked, o = $('o2');
+    if (!$('ly').value || !m || !d) { o.innerHTML = '<p class="err">음력 년도·월·일을 넣어 주세요.</p>'; return; }
     if (!(y >= 1900 && y <= 2099)) { o.innerHTML = '<p class="err">1900~2099년 사이로 넣어 주세요.</p>'; return; }
     const r = Lunar.toSolar(y, m, d, leap);
     if (!r) {
@@ -122,6 +128,7 @@
   }
   function bd() {
     const m = +$('bm').value, d = +$('bdd').value, o = $('o3'), today = D.today();
+    if (!m || !d) { o.innerHTML = '<p class="err">음력 생일의 월과 일을 골라 주세요.</p>'; return; }
     let rows = '', marked = false;
     for (let y = t0.year; y < t0.year + 11 && y <= 2099; y++) {
       let r = Lunar.toSolar(y, m, d, false), note = '';
@@ -140,23 +147,22 @@
   function show(t) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
     document.querySelectorAll('[data-p]').forEach(c => c.hidden = c.dataset.p !== t);
-    run[t]();
+    if (shown[t]) run[t]();
   }
+  const shown = {};
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
-  $('sdate').addEventListener('input', s2l);
-  ['ly', 'lm', 'ld', 'leap'].forEach(id => $(id).addEventListener('input', l2s));
-  ['bm', 'bdd'].forEach(id => $(id).addEventListener('input', bd));
+  document.querySelectorAll('[data-p] .go').forEach(b => b.addEventListener('click', () => { const t = b.closest('[data-p]').dataset.p; shown[t] = true; run[t](); }));
+  const live = t => () => { if (shown[t]) run[t](); };
+  $('sdate').addEventListener('input', live('s2l'));
+  ['ly', 'lm', 'ld', 'leap'].forEach(id => { $(id).addEventListener('input', live('l2s')); $(id).addEventListener('change', live('l2s')); });
+  ['bm', 'bdd'].forEach(id => $(id).addEventListener('input', live('bd')));
 
-  // 처음 값: 주소창에 있으면 그것, 없으면 오늘
-  const p = D.getParams(), todayL = Lunar.toLunar(t0.year, t0.month, t0.day);
-  $('sdate').value = p.date || D.iso(D.today());
-  const isL = p.t === 'l2s', isB = p.t === 'bd';
-  $('ly').value = isL && p.y ? p.y : todayL.year;
-  $('lm').value = isL && p.m ? p.m : todayL.month;
-  $('ld').value = isL && p.d ? p.d : todayL.day;
-  $('leap').checked = isL && p.leap === '1';
-  $('bm').value = isB && p.m ? p.m : 1;
-  $('bdd').value = isB && p.d ? p.d : 1;
+  // 처음엔 빈 칸. 공유받은 링크(주소창 값)로 들어오면 그 값으로 바로 결과
+  const p = D.getParams();
+  const isS = p.t === 's2l' && p.date, isL = p.t === 'l2s' && p.y && p.m && p.d, isB = p.t === 'bd' && p.m && p.d;
+  if (isS) { $('sdate').value = p.date; shown.s2l = true; }
+  if (isL) { $('ly').value = p.y; $('lm').value = p.m; $('ld').value = p.d; $('leap').checked = p.leap === '1'; shown.l2s = true; }
+  if (isB) { $('bm').value = p.m; $('bdd').value = p.d; shown.bd = true; }
   show(run[p.t] ? p.t : 's2l');
 })();
 </script>
