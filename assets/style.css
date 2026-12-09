@@ -6,6 +6,7 @@
 }
 body.rose { --bg: #fdf3f3; --accent: #d63868; --accent-soft: #fce4ec; --line: #f1dde2; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 16px; }
 a { color: var(--accent); }
@@ -110,3 +111,14 @@ input[type=number] { -moz-appearance: textfield; }
   input[type=date], input[type=time] { display: flex; align-items: center; padding-top: 0; padding-bottom: 0; }
   input[type=date] { height: 52px; }
 }
+.step { display: flex; align-items: center; gap: 8px; font-weight: 700; margin: 22px 0 10px; }
+.step:first-child { margin-top: 0; }
+.step b { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.step small { font-weight: 400; color: var(--sub); font-size: 13px; }
+.btn { display: block; width: 100%; height: 54px; margin-top: 8px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(217,102,74,.28); }
+.btn:active { transform: translateY(1px); }
+#msg:empty { display: none; }
+#msg { margin: 14px 0 0; }
+input:disabled { opacity: .45; }
+.wonguk th.rh { width: 38px; font-size: 11px; text-align: right; padding-right: 2px; color: var(--sub); }
+select:required:invalid { color: #a8a196; }

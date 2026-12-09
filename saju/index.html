@@ -32,31 +32,49 @@
 <h1>만세력</h1>
 <p class="lead">태어난 날과 시각을 넣으면 사주 네 기둥과 대운을 바로 세워 드려요.</p>
 
-<div class="card">
+<form class="card" id="f" novalidate>
+  <div class="step"><b>1</b>생일</div>
   <div class="seg" role="radiogroup" aria-label="달력">
     <label><input type="radio" name="cal" value="s" checked><span>양력</span></label>
     <label><input type="radio" name="cal" value="l"><span>음력</span></label>
-    <label><input type="radio" name="cal" value="ll"><span>음력 윤달</span></label>
   </div>
-  <div class="row">
-    <div><label for="y">년</label><input type="number" id="y" min="1900" max="2100" inputmode="numeric" value="1990"></div>
-    <div><label for="m">월</label><select id="m"></select></div>
-    <div><label for="d">일</label><select id="d"></select></div>
+  <div class="row" style="margin-top:8px">
+    <div><input type="number" id="y" min="1900" max="2100" inputmode="numeric" placeholder="년도 (예: 1990)" aria-label="년도"></div>
   </div>
-  <div class="row">
-    <div><label for="t">태어난 시각</label><input type="time" id="t" value="12:00"></div>
-    <div><label for="g">성별</label><div class="seg" id="g"><label><input type="radio" name="sex" value="f" checked><span>여</span></label><label><input type="radio" name="sex" value="m"><span>남</span></label></div></div>
+  <div class="row" style="margin-top:8px">
+    <div><select id="m" aria-label="월" required><option value="">월</option></select></div>
+    <div><select id="d" aria-label="일" required><option value="">일</option></select></div>
   </div>
-  <label class="check"><input type="checkbox" id="unk"> 시간 모름</label>
-  <label for="place">태어난 곳</label>
-  <select id="place"></select>
-  <details class="adv"><summary>계산 방식</summary>
+  <label class="check" id="leapRow" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
+
+  <div class="step"><b>2</b>태어난 시각</div>
+  <div class="row" style="align-items:center">
+    <div><input type="time" id="t" aria-label="태어난 시각"></div>
+    <div style="flex:none"><label class="check" style="margin:0"><input type="checkbox" id="unk"> 몰라요</label></div>
+  </div>
+
+  <div class="step"><b>3</b>성별</div>
+  <div class="seg" role="radiogroup" aria-label="성별">
+    <label><input type="radio" name="sex" value="f"><span>여자</span></label>
+    <label><input type="radio" name="sex" value="m"><span>남자</span></label>
+  </div>
+
+  <div class="step"><b>4</b>태어난 곳 <small>시각 보정에 써요</small></div>
+  <select id="place" aria-label="태어난 곳"></select>
+
+  <p id="msg" class="err" aria-live="polite"></p>
+  <button type="submit" class="btn">사주 보기</button>
+  <details class="adv"><summary>계산 방식 바꾸기 (잘 모르면 그대로 두세요)</summary>
     <label for="corr">시각 보정</label>
     <select id="corr"><option value="longitude">경도 보정 (출생지 해 시각, 기본)</option><option value="trueSolar">진태양시 (경도 + 균시차)</option><option value="none">보정 안 함 (표준시 그대로)</option></select>
     <label for="zasi">23시~24시 출생</label>
     <select id="zasi"><option value="unified">다음 날로 봄 (통자시, 기본)</option><option value="split">그날로 봄 (야자시)</option></select>
   </details>
-  <div id="out" class="result" aria-live="polite"></div>
+</form>
+
+<div class="card" id="res" hidden>
+  <h2 style="margin-top:0">사주 원국</h2>
+  <div id="out" aria-live="polite"></div>
 </div>
 
 <a class="app" href="https://apps.apple.com/kr/app/id6828821882">
@@ -92,7 +110,6 @@
   PLACES.forEach(([n, l], i) => $('place').add(new Option(n, i)));
   for (let i = 1; i <= 12; i++) $('m').add(new Option(i + '월', i));
   for (let i = 1; i <= 31; i++) $('d').add(new Option(i + '일', i));
-  $('m').value = 1; $('d').value = 1;
 
   const pad = n => String(n).padStart(2, '0');
   const kst = ms => { const t = new Date(ms + 9 * 3600000); return `${t.getUTCFullYear()}년 ${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`; };
@@ -103,21 +120,31 @@
     return `<td class="gz e${el}${me ? ' me' : ''}">${ch}<small>${ko}·${S.EL[el]}</small></td>`;
   };
 
-  function run() {
-    const o = $('out'), cal = document.querySelector('[name=cal]:checked').value;
-    const unk = $('unk').checked; $('t').disabled = unk;
-    const [hh, mm] = ($('t').value || '12:00').split(':').map(Number);
-    const pl = PLACES[+$('place').value];
-    const input = { year: +$('y').value, month: +$('m').value, day: +$('d').value, lunar: cal !== 's', leap: cal === 'll',
-      hour: unk ? null : hh, minute: unk ? 0 : mm, male: document.querySelector('[name=sex]:checked').value === 'm', longitude: pl[1] };
-    if (!(input.year >= 1900 && input.year <= 2100)) { o.innerHTML = '<p class="err">1900년부터 2100년까지 계산할 수 있어요.</p>'; return; }
-    if (input.lunar && input.leap) {
-      const lm = Lu.leapMonthOf(input.year);
-      if (lm !== input.month) { o.innerHTML = `<p class="err">${input.year}년에는 윤${input.month}월이 없어요.${lm ? ` 그해 윤달은 윤${lm}월이에요.` : ' 그해에는 윤달이 없어요.'}</p>`; return; }
-    }
+  let shown = false;
+  function read() {
+    const cal = document.querySelector('[name=cal]:checked').value, unk = $('unk').checked;
+    $('t').disabled = unk;
+    $('leapRow').hidden = cal !== 'l';
+    const sex = document.querySelector('[name=sex]:checked');
+    const y = +$('y').value, m = +$('m').value, d = +$('d').value;
+    if (!$('y').value || !m || !d) return { err: '생일(년도·월·일)을 넣어 주세요.', focus: !$('y').value ? 'y' : !m ? 'm' : 'd' };
+    if (!(y >= 1900 && y <= 2100)) return { err: '1900년부터 2100년 사이로 넣어 주세요.', focus: 'y' };
+    if (!unk && !$('t').value) return { err: '태어난 시각을 넣거나 \'몰라요\'를 눌러 주세요.', focus: 't' };
+    if (!sex) return { err: '성별을 골라 주세요. 대운 방향을 정하는 데 써요.' };
+    const leap = cal === 'l' && $('leap').checked;
+    if (leap) { const lm = Lu.leapMonthOf(y); if (lm !== m) return { err: `${y}년에는 윤${m}월이 없어요.${lm ? ` 그해 윤달은 윤${lm}월이에요.` : ' 그해에는 윤달이 없어요.'}`, focus: 'm' }; }
+    const [hh, mm] = unk ? [12, 0] : $('t').value.split(':').map(Number);
+    return { unk, hh, mm, pl: PLACES[+$('place').value], input: { year: y, month: m, day: d, lunar: cal === 'l', leap, hour: unk ? null : hh, minute: unk ? 0 : mm, male: sex.value === 'm', longitude: PLACES[+$('place').value][1] } };
+  }
+  function run(scroll) {
+    const r = read(), msg = $('msg');
+    if (r.err) { if (scroll) { msg.textContent = r.err; if (r.focus) $(r.focus).focus(); } return; }
+    msg.textContent = '';
+    const { unk, hh, mm, pl, input } = r, o = $('out');
     let c;
     try { c = S.chart(input, { correction: $('corr').value, zasi: $('zasi').value }); }
-    catch (e) { o.innerHTML = `<p class="err">${D.esc(e.message)}</p>`; return; }
+    catch (e) { msg.textContent = e.message; return; }
+    $('res').hidden = false; shown = true;
 
     const me = c.day.s, P = [c.hour, c.day, c.month, c.year], T = ['시주', '일주', '월주', '년주'];
     const god = (p, w, i) => !p ? '' : (w === 's' ? (i === 1 ? '나(일간)' : S.tenGod(p.s, me)) : S.tenGod(S.HIDDEN[p.b][S.HIDDEN[p.b].length - 1][0], me));
@@ -127,15 +154,15 @@
     const head = `<p><b>양력</b> ${D.ko(sd)}${unk ? '' : ' ' + pad(hh) + ':' + pad(mm)} · <b>음력</b> ${L.year}년 ${L.leap ? '윤' : ''}${L.month}월 ${L.day}일</p>
       <p class="muted">${S.STEM[c.year.s]}${S.BR[c.year.b]}년생 ${S.ANIMAL[c.year.b]}띠${c.local ? ` · 계산에 쓴 시각 ${pad(c.local.h)}:${pad(c.local.m)} (${pl[0]}, ${c.correction >= 0 ? '+' : '−'}${Math.round(Math.abs(c.correction))}분)` : ''}</p>`;
     const table = `<table class="wonguk">
-      <tr>${T.map(t => `<th>${t}</th>`).join('')}</tr>
-      <tr>${row((p, i) => `<td>${god(p, 's', i)}</td>`)}</tr>
-      <tr>${row((p, i) => cell(p, 's', i === 1))}</tr>
-      <tr>${row(p => cell(p, 'b'))}</tr>
-      <tr>${row((p, i) => `<td>${god(p, 'b', i)}</td>`)}</tr>
-      <tr>${row(p => `<td>${p ? S.HIDDEN[p.b].map(h => S.STEM_H[h[0]]).join(' ') : ''}</td>`)}</tr>
-      <tr>${row(p => `<td>${p ? S.stage(me, p.b) : ''}</td>`)}</tr>
+      <tr><th class="rh"></th>${T.map(t => `<th>${t}</th>`).join('')}</tr>
+      <tr><th class="rh">십성</th>${row((p, i) => `<td>${god(p, 's', i)}</td>`)}</tr>
+      <tr><th class="rh">천간</th>${row((p, i) => cell(p, 's', i === 1))}</tr>
+      <tr><th class="rh">지지</th>${row(p => cell(p, 'b'))}</tr>
+      <tr><th class="rh">십성</th>${row((p, i) => `<td>${god(p, 'b', i)}</td>`)}</tr>
+      <tr><th class="rh">지장간</th>${row(p => `<td>${p ? S.HIDDEN[p.b].map(h => S.STEM_H[h[0]]).join(' ') : ''}</td>`)}</tr>
+      <tr><th class="rh">12운성</th>${row(p => `<td>${p ? S.stage(me, p.b) : ''}</td>`)}</tr>
     </table>
-    <p class="muted" style="margin-top:6px">위에서부터 십성 · 천간 · 지지 · 십성 · 지장간 · 12운성(일간 기준)</p>`;
+    <p class="muted" style="margin-top:6px">테두리 친 칸(일간)이 '나'예요. 나머지 글자는 나와의 관계(십성)로 읽어요.</p>`;
 
     const cnt = [0, 0, 0, 0, 0];
     P.forEach(p => { if (p) { cnt[S.stemEl(p.s)]++; cnt[S.BR_EL[p.b]]++; } });
@@ -151,16 +178,17 @@
     for (let y = thisYear; y < thisYear + 10; y++) { const p = S.yearPillar(y); sw.push(`<div class="dw${y === thisYear ? ' now' : ''}">${y}<b>${S.hanja(p)}</b>${S.tenGod(p.s, me)}<br>${y - c.solar.year}세</div>`); }
 
     o.innerHTML = head + table
-      + `<h3>오행</h3>${bars}`
-      + `<h3>대운</h3>${dws}`
+      + `<h3>오행</h3><p class="muted" style="margin:0">여덟 글자에 나무·불·흙·쇠·물 기운이 몇 개씩 있는지예요.</p>${bars}`
+      + `<h3>대운</h3><p class="muted" style="margin:0">10년마다 바뀌는 큰 흐름이에요. 지금 칸에 테두리가 있어요.</p>${dws}`
       + `<h3>세운 (해마다 바뀌는 운)</h3><div class="scroll">${sw.join('')}</div><p class="muted">세운은 그해 입춘부터 적용돼요.</p>`
       + `<h3>태어난 달의 절기</h3><p class="muted">${c.prevJie.name} ${kst(c.prevJie.ms)} ~ ${c.nextJie.name} ${kst(c.nextJie.ms)} (한국 시각)</p>`
       + (c.notes.length ? `<ul class="notes">${c.notes.map(n => `<li>${n}</li>`).join('')}</ul>` : '');
     o.querySelectorAll('.scroll').forEach(sc => { const n = sc.querySelector('.now'); if (n) sc.scrollLeft = Math.max(0, n.offsetLeft - sc.offsetLeft - 80); });
   }
-  document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', run));
-  document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(el => el.addEventListener('change', run));
-  run();
+  $('f').addEventListener('submit', e => { e.preventDefault(); run(true); if (shown) $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const live = () => { read(); if (shown) run(false); };
+  document.querySelectorAll('#f input, #f select').forEach(el => { el.addEventListener('input', live); el.addEventListener('change', live); });
+  read();
 })();
 </script>
 </body>
