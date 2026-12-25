@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>만 나이 계산기 - 생년월일로 만 나이·연 나이·세는 나이 한 번에 | 결앱스</title>
+<meta name="description" content="생년월일만 넣으면 오늘 기준 만 나이와 연 나이, 세는 나이, 다음 생일까지 남은 날을 바로 보여 줍니다. 가입 없이 쓰고, 넣은 날짜는 저장되지 않아요.">
+<link rel="canonical" href="https://monggus.github.io/calc/age/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="만 나이 계산기">
+<meta property="og:description" content="생년월일로 만 나이·연 나이·세는 나이를 한 번에.">
+<meta property="og:url" content="https://monggus.github.io/calc/age/">
+<meta property="og:locale" content="ko_KR">
+<meta name="apple-itunes-app" content="app-id=6828821882">
+<meta name="theme-color" content="#f6f1e9">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "만 나이 계산기", "url": "https://monggus.github.io/calc/age/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "결앱스"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "만 나이는 어떻게 계산하나요?", "acceptedAnswer": {"@type": "Answer", "text": "기준일의 연도에서 태어난 연도를 빼고, 올해 생일이 아직 안 지났으면 1을 더 뺍니다. 태어난 날은 0살이고 생일이 될 때마다 한 살씩 늘어요."}}, {"@type": "Question", "name": "2월 29일에 태어났으면 평년에는 언제 한 살을 먹나요?", "acceptedAnswer": {"@type": "Answer", "text": "이 계산기는 2월 29일이 없는 해에는 3월 1일에 한 살을 더하는 것으로 계산합니다. 2월 28일로 보는 해석도 있어서, 정확한 기준이 필요하면 해당 기관에 확인해 주세요."}}, {"@type": "Question", "name": "연 나이는 왜 따로 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "청소년보호법처럼 연도를 기준으로 연령을 정한 법령이 아직 있어서예요. 예를 들어 '19세가 되는 해의 1월 1일' 같은 식이라 올해 − 태어난 해로 셉니다."}}, {"@type": "Question", "name": "넣은 생년월일이 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 계산은 지금 보고 있는 브라우저 안에서만 하고 서버로 보내거나 쿠키에 남기지 않습니다."}}]}]}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="../">결앱스 계산기</a><a href="../dday/">D-day 계산기</a></header>
+<h1>만 나이 계산기</h1>
+<p class="lead">생년월일만 넣으면 오늘 기준 만 나이, 연 나이, 세는 나이와 다음 생일까지 남은 날을 알려 줘요.</p>
+<form class="card" id="f" novalidate>
+  <div class="step"><b>1</b>생년월일 <small>양력</small></div>
+  <input type="date" id="birth" min="1900-01-01" aria-label="생년월일">
+  <details class="adv"><summary>기준일 바꾸기 (기본은 오늘)</summary>
+    <input type="date" id="base" aria-label="기준일" style="margin-top:8px">
+  </details>
+  <p id="msg" class="err" aria-live="polite"></p>
+  <button type="submit" class="btn">나이 보기</button>
+</form>
+<div class="card" id="res" hidden><div id="out" aria-live="polite"></div></div>
+
+<h2>세 가지 나이, 뭐가 다른가요</h2>
+<table class="list"><tr><th>나이</th><th>계산</th><th>쓰이는 곳</th></tr>
+<tr><td>만 나이</td><td>태어난 날 0살, 생일마다 +1</td><td>일상·행정·민사 (2023년 6월부터 통일)</td></tr>
+<tr><td>연 나이</td><td>올해 − 태어난 해</td><td>청소년보호법, 병역법 등 일부 법령</td></tr>
+<tr><td>세는 나이</td><td>태어나면 1살, 해마다 +1</td><td>예전 관습</td></tr></table>
+<p class="muted">법적 판단이 걸린 경우(술·담배 구입, 입영, 자격 요건)는 해당 법령이나 기관에 확인하세요. 이 쪽은 참고용이에요.</p>
+
+<a class="app" href="https://apps.apple.com/kr/app/apple-store/id6828821882?pt=127763093&ct=web-age&mt=8">
+  <img src="../assets/ilgyeol.png" alt="" width="56" height="56">
+  <div><b>생일·기념일을 음력 양력 모두 챙기는 캘린더, 일결</b><span>음력 생일 반복, D-day 위젯, 잠금화면 일정. 광고 없는 달력.</span></div>
+</a>
+<h2>자주 묻는 것</h2>
+<details><summary>만 나이는 어떻게 계산하나요?</summary><p>기준일의 연도에서 태어난 연도를 빼고, 올해 생일이 아직 안 지났으면 1을 더 뺍니다. 태어난 날은 0살이고 생일이 될 때마다 한 살씩 늘어요.</p></details>
+<details><summary>2월 29일에 태어났으면 평년에는 언제 한 살을 먹나요?</summary><p>이 계산기는 2월 29일이 없는 해에는 3월 1일에 한 살을 더하는 것으로 계산합니다. 2월 28일로 보는 해석도 있어서, 정확한 기준이 필요하면 해당 기관에 확인해 주세요.</p></details>
+<details><summary>연 나이는 왜 따로 있나요?</summary><p>청소년보호법처럼 연도를 기준으로 연령을 정한 법령이 아직 있어서예요. 예를 들어 '19세가 되는 해의 1월 1일' 같은 식이라 올해 − 태어난 해로 셉니다.</p></details>
+<details><summary>넣은 생년월일이 저장되나요?</summary><p>아니요. 계산은 지금 보고 있는 브라우저 안에서만 하고 서버로 보내거나 쿠키에 남기지 않습니다.</p></details>
+
+<footer>
+  <p><a href="../">결앱스 계산기</a> · <a href="../age/">만 나이 계산기</a> · <a href="../duedate/">출산 예정일 계산기</a> · <a href="../chars/">글자 수 세기</a> · <a href="../giil/">기일 계산기</a> · <a href="../lunar/">음력 변환</a> · <a href="../dday/">D-day</a> · <a href="../period/">생리주기</a> · <a href="../saju/">만세력</a></p>
+  <p>나이는 참고용 계산이에요. 법령이 걸린 판단은 해당 기관에 확인하세요. 문의 gyeolapps@gmail.com</p>
+</footer>
+</div>
+<script src="../assets/date.js"></script>
+<script src="../assets/lunar.js"></script>
+<script src="../assets/tools.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const t0 = D.today(); $('base').value = D.iso(t0); $('birth').max = D.iso(t0);
+  let shown = false;
+  function render() {
+    const b = D.parse($('birth').value), base = D.parse($('base').value) ?? t0, msg = $('msg');
+    if (b == null) { msg.textContent = '생년월일을 골라 주세요.'; return false; }
+    if (b > base) { msg.textContent = '생년월일이 기준일보다 뒤예요.'; return false; }
+    msg.textContent = ''; $('res').hidden = false; shown = true;
+    const a = Tools.age(b, base), by = D.toYMD(b);
+    let ddy = '';
+    if (b >= D.fromYMD(1900, 1, 31)) { const l = Lunar.toLunar(by.year, by.month, by.day); ddy = `<tr><td>띠</td><td>${Lunar.ganji(l.year)}년 ${Lunar.animal(l.year)}띠 <span class="muted">(음력 설 기준)</span></td></tr>`; }
+    const nextTxt = a.toNext === 0 ? '<em>오늘이 생일이에요</em> 🎂' : `다음 생일까지 <em>${a.toNext}일</em>`;
+    $('out').innerHTML = `<div class="big">만 <em>${a.man}</em>세</div>
+      <p>${nextTxt} · ${D.ko(a.next)}${a.leapBorn && !Tools.isLeap(D.toYMD(a.next).year) ? ' <span class="muted">(평년이라 3월 1일로 계산)</span>' : ''}</p>
+      <table class="list nw"><tr><td>만 나이</td><td><b>${a.man}세</b></td></tr><tr><td>연 나이</td><td>${a.yeon}세</td></tr><tr><td>세는 나이</td><td>${a.sae}세</td></tr>
+      <tr><td>태어난 지</td><td>${a.days.toLocaleString('ko-KR')}일째</td></tr>${ddy}</table>`;
+  }
+  $('f').addEventListener('submit', e => { e.preventDefault(); if (render() !== false) $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }); else $('birth').focus(); });
+  ['birth', 'base'].forEach(id => $(id).addEventListener('input', () => { if (shown) render(); }));
+})();
+</script>
+</body>
+</html>

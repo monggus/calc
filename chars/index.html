@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>글자 수 세기 - 공백 포함·제외 글자 수, 바이트 계산 | 결앱스</title>
+<meta name="description" content="글을 붙여 넣으면 공백 포함·제외 글자 수와 바이트(한글 2바이트·UTF-8), 단어, 줄 수를 바로 세어 줍니다. 자기소개서·리뷰·문자 길이 확인용, 글은 저장되지 않아요.">
+<link rel="canonical" href="https://monggus.github.io/calc/chars/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="글자 수 세기">
+<meta property="og:description" content="공백 포함·제외 글자 수와 바이트를 바로.">
+<meta property="og:url" content="https://monggus.github.io/calc/chars/">
+<meta property="og:locale" content="ko_KR">
+<meta name="apple-itunes-app" content="app-id=6847139690">
+<meta name="theme-color" content="#f6f1e9">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "글자 수 세기", "url": "https://monggus.github.io/calc/chars/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "결앱스"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "자기소개서 글자 수는 공백 포함인가요?", "acceptedAnswer": {"@type": "Answer", "text": "회사와 대학마다 다르니 안내문을 확인하세요. 그래서 이 쪽에서 공백 포함과 제외를 함께 보여 줘요."}}, {"@type": "Question", "name": "바이트는 왜 두 가지인가요?", "acceptedAnswer": {"@type": "Answer", "text": "옛 문자 메시지와 일부 입력 칸은 한글을 2바이트로 세고, 컴퓨터가 글을 저장하는 UTF-8은 한글을 3바이트로 셉니다. 내가 필요한 쪽을 보세요."}}, {"@type": "Question", "name": "문자 메시지는 몇 자까지 한 통인가요?", "acceptedAnswer": {"@type": "Answer", "text": "일반 문자(SMS)는 한글 기준 약 45자(90바이트)까지, 넘으면 장문 문자(LMS)가 됩니다. 통신사와 앱에 따라 다를 수 있어요."}}, {"@type": "Question", "name": "붙여 넣은 글이 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 세는 일은 지금 보고 있는 브라우저 안에서만 하고, 글을 서버로 보내거나 저장하지 않습니다."}}]}]}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="../">결앱스 계산기</a><a href="../age/">만 나이 계산기</a></header>
+<h1>글자 수 세기</h1>
+<p class="lead">글을 붙여 넣으면 공백 포함·제외 글자 수와 바이트를 바로 세어 줘요. 자기소개서, 리뷰, 문자 길이 확인에 쓰세요.</p>
+<div class="card">
+  <textarea id="t" rows="9" placeholder="여기에 글을 붙여 넣거나 써 보세요" aria-label="글자 수를 셀 글" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:17px;background:#fff;color:var(--ink);resize:vertical"></textarea>
+  <div class="row" style="margin-top:10px;align-items:center"><div style="flex:2"><input type="number" id="goal" inputmode="numeric" min="1" placeholder="목표 글자 수 (선택, 예: 1000)" aria-label="목표 글자 수"></div><div><button type="button" class="btn" id="clr" style="margin:0;height:48px;background:var(--line);color:var(--ink)">지우기</button></div></div>
+  <div id="out" aria-live="polite" style="margin-top:14px"></div>
+</div>
+
+<h2>어떤 기준으로 세나요</h2>
+<table class="list"><tr><th>항목</th><th>기준</th></tr>
+<tr><td>공백 포함</td><td>띄어쓰기·줄바꿈까지 모두 한 글자로 셉니다</td></tr>
+<tr><td>공백 제외</td><td>띄어쓰기·탭·줄바꿈을 뺍니다</td></tr>
+<tr><td>바이트(한글 2바이트)</td><td>영문·숫자 1바이트, 한글·특수문자 2바이트. 예전 문자 서비스와 일부 입력 칸 기준</td></tr>
+<tr><td>바이트(UTF-8)</td><td>한글 3바이트. 개발·데이터 저장 기준</td></tr></table>
+<p class="muted">서비스마다 세는 방식이 달라서(이모지, 줄바꿈 등) 제출 칸과 숫자가 한두 개 다를 수 있어요. 마감이 빠듯하면 여유를 두세요.</p>
+
+<a class="app" href="https://apps.apple.com/kr/app/apple-store/id6847139690?pt=127763093&ct=web-chars&mt=8">
+  <img src="../assets/damgyeol.png" alt="" width="56" height="56">
+  <div><b>하루 한 줄이 쌓여 자서전이 되는 앱, 담결</b><span>하루 한 줄을 남기면 한 해가 책이 돼요. 기록은 폰 안에만 있어요.</span></div>
+</a>
+<h2>자주 묻는 것</h2>
+<details><summary>자기소개서 글자 수는 공백 포함인가요?</summary><p>회사와 대학마다 다르니 안내문을 확인하세요. 그래서 이 쪽에서 공백 포함과 제외를 함께 보여 줘요.</p></details>
+<details><summary>바이트는 왜 두 가지인가요?</summary><p>옛 문자 메시지와 일부 입력 칸은 한글을 2바이트로 세고, 컴퓨터가 글을 저장하는 UTF-8은 한글을 3바이트로 셉니다. 내가 필요한 쪽을 보세요.</p></details>
+<details><summary>문자 메시지는 몇 자까지 한 통인가요?</summary><p>일반 문자(SMS)는 한글 기준 약 45자(90바이트)까지, 넘으면 장문 문자(LMS)가 됩니다. 통신사와 앱에 따라 다를 수 있어요.</p></details>
+<details><summary>붙여 넣은 글이 저장되나요?</summary><p>아니요. 세는 일은 지금 보고 있는 브라우저 안에서만 하고, 글을 서버로 보내거나 저장하지 않습니다.</p></details>
+
+<footer>
+  <p><a href="../">결앱스 계산기</a> · <a href="../age/">만 나이 계산기</a> · <a href="../duedate/">출산 예정일 계산기</a> · <a href="../chars/">글자 수 세기</a> · <a href="../giil/">기일 계산기</a> · <a href="../lunar/">음력 변환</a> · <a href="../dday/">D-day</a> · <a href="../period/">생리주기</a> · <a href="../saju/">만세력</a></p>
+  <p>글은 이 브라우저 밖으로 나가지 않아요. 서비스마다 세는 방식이 달라 숫자가 다를 수 있어요. 문의 gyeolapps@gmail.com</p>
+</footer>
+</div>
+<script src="../assets/date.js"></script>
+<script src="../assets/lunar.js"></script>
+<script src="../assets/tools.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), nf = n => n.toLocaleString('ko-KR');
+  function render() {
+    const c = Tools.count($('t').value), g = +$('goal').value;
+    let goal = '';
+    if (g > 0) { const diff = g - c.all; goal = `<div class="muted" style="margin-bottom:8px">목표 ${nf(g)}자 · ${diff >= 0 ? '<b>' + nf(diff) + '자 남았어요</b>' : '<b style="color:#b3261e">' + nf(-diff) + '자 넘었어요</b>'} <span>(공백 포함 기준)</span></div>`; }
+    $('out').innerHTML = goal + `<div class="big"><em>${nf(c.all)}</em>자 <small class="muted" style="font-size:15px;font-weight:500">공백 포함</small></div>
+      <table class="list nw"><tr><td>공백 제외</td><td><b>${nf(c.noSpace)}</b>자</td></tr><tr><td>바이트 (한글 2바이트)</td><td>${nf(c.twoByte)}</td></tr><tr><td>바이트 (UTF-8)</td><td>${nf(c.utf8)}</td></tr><tr><td>단어</td><td>${nf(c.words)}개</td></tr><tr><td>줄 · 문단</td><td>${nf(c.lines)}줄 · ${nf(c.paras)}문단</td></tr></table>`;
+  }
+  ['t', 'goal'].forEach(id => $(id).addEventListener('input', render));
+  $('clr').addEventListener('click', () => { $('t').value = ''; render(); $('t').focus(); });
+  render();
+})();
+</script>
+</body>
+</html>

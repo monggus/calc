@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>출산 예정일 계산기 - 임신 주수·예정일·검사 시기 | 결앱스</title>
+<meta name="description" content="마지막 생리 시작일이나 배란일을 넣으면 출산 예정일과 지금 몇 주 며칠인지, 기형아 검사·정밀 초음파 시기를 알려 줍니다. 가입 없이 바로, 날짜는 저장되지 않아요.">
+<link rel="canonical" href="https://monggus.github.io/calc/duedate/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="출산 예정일 계산기">
+<meta property="og:description" content="출산 예정일과 임신 주수, 검사 시기를 한 번에.">
+<meta property="og:url" content="https://monggus.github.io/calc/duedate/">
+<meta property="og:locale" content="ko_KR">
+<meta name="apple-itunes-app" content="app-id=6840261965">
+<meta name="theme-color" content="#fdf3f3">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "출산 예정일 계산기", "url": "https://monggus.github.io/calc/duedate/", "applicationCategory": "HealthApplication", "operatingSystem": "Any", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "결앱스"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "출산 예정일은 어떻게 정하나요?", "acceptedAnswer": {"@type": "Answer", "text": "마지막 생리 시작일에 280일을 더하는 방법(네겔레 법칙)이 가장 흔합니다. 주기가 28일보다 길거나 짧으면 그 차이만큼 맞추고, 초음파로 잰 태아 크기와 많이 다르면 병원에서 예정일을 다시 정하기도 해요."}}, {"@type": "Question", "name": "예정일에 꼭 낳나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 예정일에 맞춰 태어나는 아기는 한 줄에 몇 명뿐이고, 보통 37주부터 42주 사이에 태어납니다. 예정일은 대략의 기준으로 보세요."}}, {"@type": "Question", "name": "임신 몇 개월인가요?", "acceptedAnswer": {"@type": "Answer", "text": "이 계산기는 4주를 한 달로 세어 알려 줘요. 임신 주수로 말하는 편이 병원과 이야기할 때 정확합니다."}}, {"@type": "Question", "name": "검사 시기는 병원마다 같나요?", "acceptedAnswer": {"@type": "Answer", "text": "표에 적은 시기는 일반적으로 많이 쓰는 범위예요. 실제 일정은 몸 상태와 병원에 따라 다르니 진료 때 안내받은 날짜를 따르세요."}}, {"@type": "Question", "name": "넣은 날짜가 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 계산은 지금 보고 있는 브라우저 안에서만 하고 서버로 보내거나 쿠키에 남기지 않습니다."}}]}]}
+</script>
+</head>
+<body class="rose">
+<div class="wrap">
+<header class="top"><a class="brand" href="../">결앱스 계산기</a><a href="../period/">생리주기 계산기</a></header>
+<h1>출산 예정일 계산기</h1>
+<p class="lead">마지막 생리 시작일(또는 배란일)을 넣으면 출산 예정일과 지금 몇 주 며칠인지, 주요 검사 시기를 알려 줘요.</p>
+<form class="card" id="f" novalidate>
+  <div class="step"><b>1</b>무엇을 기준으로 할까요</div>
+  <select id="mode" aria-label="기준"><option value="lmp">마지막 생리 시작일</option><option value="ovul">배란일(수정일)</option></select>
+  <div class="step"><b>2</b><span id="dl">마지막 생리 시작일</span></div>
+  <input type="date" id="day" aria-label="기준 날짜">
+  <div id="cyc"><div class="step" style="margin-top:22px"><b>3</b>평균 주기 <small>잘 모르면 28일 그대로</small></div>
+  <select id="cycle" aria-label="평균 주기"></select></div>
+  <p id="msg" class="err" aria-live="polite"></p>
+  <button type="submit" class="btn">예정일 보기</button>
+</form>
+<div class="card" id="res" hidden><div id="out" aria-live="polite"></div></div>
+
+<h2>어떻게 계산하나요</h2>
+<p>마지막 생리가 시작된 날에 280일(40주)을 더해 출산 예정일을 구해요. 주기가 28일이 아니면 차이만큼 하루씩 더하거나 뺍니다. 배란일을 안다면 그날에 266일(38주)을 더합니다. 임신 주수는 마지막 생리 시작일을 0주 0일로 세는 게 일반적이라, 실제 수정된 날보다 2주쯤 앞서서 셉니다.</p>
+<p>병원에서 초음파로 정한 예정일이 있다면 그쪽이 더 정확해요. 이 계산은 참고용으로만 써 주세요.</p>
+
+<a class="app" href="https://apps.apple.com/kr/app/apple-store/id6840261965?pt=127763093&ct=web-duedate&mt=8">
+  <img src="../assets/saenggyeol.png" alt="" width="56" height="56">
+  <div><b>기록이 폰 밖으로 나가지 않는 생리 앱, 생결</b><span>광고 없는 생리 달력. 아이콘을 메모 모양으로 바꿔 둘 수 있어요.</span></div>
+</a>
+<h2>자주 묻는 것</h2>
+<details><summary>출산 예정일은 어떻게 정하나요?</summary><p>마지막 생리 시작일에 280일을 더하는 방법(네겔레 법칙)이 가장 흔합니다. 주기가 28일보다 길거나 짧으면 그 차이만큼 맞추고, 초음파로 잰 태아 크기와 많이 다르면 병원에서 예정일을 다시 정하기도 해요.</p></details>
+<details><summary>예정일에 꼭 낳나요?</summary><p>아니요. 예정일에 맞춰 태어나는 아기는 한 줄에 몇 명뿐이고, 보통 37주부터 42주 사이에 태어납니다. 예정일은 대략의 기준으로 보세요.</p></details>
+<details><summary>임신 몇 개월인가요?</summary><p>이 계산기는 4주를 한 달로 세어 알려 줘요. 임신 주수로 말하는 편이 병원과 이야기할 때 정확합니다.</p></details>
+<details><summary>검사 시기는 병원마다 같나요?</summary><p>표에 적은 시기는 일반적으로 많이 쓰는 범위예요. 실제 일정은 몸 상태와 병원에 따라 다르니 진료 때 안내받은 날짜를 따르세요.</p></details>
+<details><summary>넣은 날짜가 저장되나요?</summary><p>아니요. 계산은 지금 보고 있는 브라우저 안에서만 하고 서버로 보내거나 쿠키에 남기지 않습니다.</p></details>
+
+<footer>
+  <p><a href="../">결앱스 계산기</a> · <a href="../age/">만 나이 계산기</a> · <a href="../duedate/">출산 예정일 계산기</a> · <a href="../chars/">글자 수 세기</a> · <a href="../giil/">기일 계산기</a> · <a href="../lunar/">음력 변환</a> · <a href="../dday/">D-day</a> · <a href="../period/">생리주기</a> · <a href="../saju/">만세력</a></p>
+  <p>이 계산은 평균으로 낸 참고값이에요. 진단이나 진료를 대신하지 않아요. 문의 gyeolapps@gmail.com</p>
+</footer>
+</div>
+<script src="../assets/date.js"></script>
+<script src="../assets/lunar.js"></script>
+<script src="../assets/tools.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  for (let i = 21; i <= 45; i++) $('cycle').add(new Option(i + '일', i, i === 28, i === 28));
+  const t0 = D.today(); $('day').max = D.iso(t0);
+  let shown = false;
+  const md = n => { const d = D.toYMD(n); return `${d.month}/${d.day}`; };
+  $('mode').addEventListener('change', () => { const o = $('mode').value === 'ovul'; $('dl').textContent = o ? '배란일(수정일)' : '마지막 생리 시작일'; $('cyc').hidden = o; if (shown) render(); });
+  function render() {
+    const day = D.parse($('day').value), mode = $('mode').value, msg = $('msg');
+    if (day == null) { msg.textContent = '날짜를 골라 주세요.'; return false; }
+    if (day > t0) { msg.textContent = '이미 지난 날짜를 넣어 주세요.'; return false; }
+    const d = Tools.due(day, t0, mode, +$('cycle').value);
+    if (d.ga > 300) { msg.textContent = '날짜가 너무 오래전이에요(300일 넘게 지남). 다시 확인해 주세요.'; return false; }
+    msg.textContent = ''; $('res').hidden = false; shown = true;
+    const status = d.left > 0 ? `예정일까지 <em>${d.left}일</em>` : d.left === 0 ? '<em>오늘이 예정일</em>이에요' : `예정일이 <em>${-d.left}일</em> 지났어요`;
+    const rows = d.marks.map(([n, a, b]) => `<tr class="${t0 >= a && t0 <= b ? 'now' : ''}"><td>${n}</td><td>${a === b ? D.short(a) : D.short(a) + ' ~ ' + md(b)}</td></tr>`).join('');
+    $('out').innerHTML = `<div class="big">출산 예정일 <em>${D.ko(d.edd)}</em></div>
+      <p>지금 <b>${d.weeks}주 ${d.rem}일</b> · 임신 ${d.stage} · 약 ${d.month}개월째 · ${status}</p>
+      <table class="list"><tr><th>시기</th><th>날짜(일반적인 범위)</th></tr>${rows}</table>
+      <p class="muted">검사 시기는 일반적인 범위예요. 병원에서 안내받은 일정을 따르세요.</p>`;
+  }
+  $('f').addEventListener('submit', e => { e.preventDefault(); if (render() !== false) $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }); else $('day').focus(); });
+  ['day', 'cycle'].forEach(id => $(id).addEventListener('input', () => { if (shown) render(); }));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기일 계산기 - 제사 날짜 음력 양력 변환, 앞으로 10년 | 결앱스</title>
+<meta name="description" content="돌아가신 날을 넣으면 앞으로 10년 동안 기일이 양력으로 며칠인지, 제사 지내는 전날 저녁은 언제인지 표로 보여 줍니다. 음력으로도 입력할 수 있고 날짜는 저장되지 않아요.">
+<link rel="canonical" href="https://monggus.github.io/calc/giil/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="기일 · 제사 날짜 계산기">
+<meta property="og:description" content="기일을 양력으로, 앞으로 10년 치 표로.">
+<meta property="og:url" content="https://monggus.github.io/calc/giil/">
+<meta property="og:locale" content="ko_KR">
+<meta name="apple-itunes-app" content="app-id=6828821882">
+<meta name="theme-color" content="#f6f1e9">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "기일 · 제사 날짜 계산기", "url": "https://monggus.github.io/calc/giil/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "결앱스"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "기일은 음력인가요 양력인가요?", "acceptedAnswer": {"@type": "Answer", "text": "전통적으로 돌아가신 날의 음력 월·일을 기준으로 해마다 지냅니다. 그래서 양력으로는 해마다 날짜가 달라져요."}}, {"@type": "Question", "name": "제사는 기일 당일에 지내나요, 전날 저녁인가요?", "acceptedAnswer": {"@type": "Answer", "text": "집안마다 달라요. 옛 관습은 기일이 시작되는 자정 무렵에 지내서 요즘은 전날 저녁에 지내는 집이 많습니다. 표의 '전날 저녁' 날짜를 참고하세요."}}, {"@type": "Question", "name": "윤달에 돌아가셨으면 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "윤달은 몇 년에 한 번만 돌아오므로 같은 숫자의 평달(윤4월이면 4월)에 지내는 집이 많아요. 이 계산기도 평달로 계산합니다."}}, {"@type": "Question", "name": "몇 주기는 어떻게 세나요?", "acceptedAnswer": {"@type": "Answer", "text": "돌아가신 음력 해에서 몇 해가 지났는지로 셉니다. 1주기는 돌아가신 지 1년이 되는 기일이에요. 돌아가신 음력 연도를 넣거나 양력 날짜를 넣으면 표시돼요."}}, {"@type": "Question", "name": "넣은 날짜가 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 계산은 지금 보고 있는 브라우저 안에서만 하고 서버로 보내거나 쿠키에 남기지 않습니다."}}]}]}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="../">결앱스 계산기</a><a href="../lunar/">음력 변환</a></header>
+<h1>기일 · 제사 날짜 계산기</h1>
+<p class="lead">돌아가신 날을 넣으면 앞으로 10년 동안 기일이 양력 며칠인지, 제사를 지내는 전날 저녁까지 표로 알려 줘요.</p>
+<form class="card" id="f" novalidate>
+  <div class="seg" role="radiogroup" aria-label="입력 방식">
+    <label><input type="radio" name="m" value="solar" checked><span>양력으로 입력</span></label>
+    <label><input type="radio" name="m" value="lunar"><span>음력으로 입력</span></label>
+  </div>
+  <div id="ps">
+    <div class="step"><b>1</b>돌아가신 날 <small>양력</small></div>
+    <input type="date" id="sdate" min="1900-01-31" max="2100-12-31" aria-label="돌아가신 날 양력">
+  </div>
+  <div id="pl" hidden>
+    <div class="step"><b>1</b>돌아가신 날 <small>음력</small></div>
+    <input type="number" id="ly" min="1900" max="2099" inputmode="numeric" placeholder="음력 년도 (선택, 주기 표시용)" aria-label="음력 년도">
+    <div class="row" style="margin-top:8px"><div><select id="lm" aria-label="월"><option value="">월</option></select></div><div><select id="ld" aria-label="일"><option value="">일</option></select></div></div>
+  </div>
+  <p id="msg" class="err" aria-live="polite"></p>
+  <button type="submit" class="btn">기일 보기</button>
+</form>
+<div class="card" id="res" hidden><div id="out" aria-live="polite"></div></div>
+
+<h2>어떻게 계산하나요</h2>
+<p>기일은 돌아가신 날의 음력 월·일이에요. 해마다 같은 음력 날짜를 양력으로 바꿔서 보여 줍니다. 제사는 집안에 따라 기일 당일 자정 무렵이나 그 전날 저녁에 지내는 경우가 많아서, 표에 전날 날짜를 함께 적었어요.</p>
+<p>음력 30일이 없는 해에는 29일로 계산하고, 윤달에 돌아가신 경우는 같은 숫자의 평달로 계산합니다. 집안 관습이 다르면 가족 어른께 확인하세요.</p>
+
+<a class="app" href="https://apps.apple.com/kr/app/apple-store/id6828821882?pt=127763093&ct=web-giil&mt=8">
+  <img src="../assets/ilgyeol.png" alt="" width="56" height="56">
+  <div><b>음력 기일을 해마다 알아서 넣는 캘린더, 일결</b><span>"매년 음력 9월 19일 기일"처럼 한 줄로 쓰면 해마다 양력 날짜를 찾아 넣어요.</span></div>
+</a>
+<h2>자주 묻는 것</h2>
+<details><summary>기일은 음력인가요 양력인가요?</summary><p>전통적으로 돌아가신 날의 음력 월·일을 기준으로 해마다 지냅니다. 그래서 양력으로는 해마다 날짜가 달라져요.</p></details>
+<details><summary>제사는 기일 당일에 지내나요, 전날 저녁인가요?</summary><p>집안마다 달라요. 옛 관습은 기일이 시작되는 자정 무렵에 지내서 요즘은 전날 저녁에 지내는 집이 많습니다. 표의 '전날 저녁' 날짜를 참고하세요.</p></details>
+<details><summary>윤달에 돌아가셨으면 어떻게 하나요?</summary><p>윤달은 몇 년에 한 번만 돌아오므로 같은 숫자의 평달(윤4월이면 4월)에 지내는 집이 많아요. 이 계산기도 평달로 계산합니다.</p></details>
+<details><summary>몇 주기는 어떻게 세나요?</summary><p>돌아가신 음력 해에서 몇 해가 지났는지로 셉니다. 1주기는 돌아가신 지 1년이 되는 기일이에요. 돌아가신 음력 연도를 넣거나 양력 날짜를 넣으면 표시돼요.</p></details>
+<details><summary>넣은 날짜가 저장되나요?</summary><p>아니요. 계산은 지금 보고 있는 브라우저 안에서만 하고 서버로 보내거나 쿠키에 남기지 않습니다.</p></details>
+
+<footer>
+  <p><a href="../">결앱스 계산기</a> · <a href="../age/">만 나이 계산기</a> · <a href="../duedate/">출산 예정일 계산기</a> · <a href="../chars/">글자 수 세기</a> · <a href="../giil/">기일 계산기</a> · <a href="../lunar/">음력 변환</a> · <a href="../dday/">D-day</a> · <a href="../period/">생리주기</a> · <a href="../saju/">만세력</a></p>
+  <p>기일 계산은 참고용이에요. 집안 관습이 다르면 가족 어른께 확인하세요. 문의 gyeolapps@gmail.com</p>
+</footer>
+</div>
+<script src="../assets/date.js"></script>
+<script src="../assets/lunar.js"></script>
+<script src="../assets/tools.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  for (let i = 1; i <= 12; i++) $('lm').add(new Option(i + '월', i));
+  for (let i = 1; i <= 30; i++) $('ld').add(new Option(i + '일', i));
+  const t0 = D.today(); let shown = false;
+  const mode = () => document.querySelector('input[name=m]:checked').value;
+  document.querySelectorAll('input[name=m]').forEach(r => r.addEventListener('change', () => { $('ps').hidden = mode() !== 'solar'; $('pl').hidden = mode() !== 'lunar'; $('res').hidden = true; shown = false; }));
+  function render() {
+    const msg = $('msg'); let lm, ld, ly = null, head;
+    if (mode() === 'solar') {
+      const s = D.parse($('sdate').value); if (s == null) { msg.textContent = '돌아가신 날을 골라 주세요.'; return false; }
+      const y = D.toYMD(s), l = Lunar.toLunar(y.year, y.month, y.day);
+      lm = l.month; ld = l.day; ly = l.year;
+      head = `${D.ko(s)} → 음력 ${l.year}년 ${l.leap ? '윤' : ''}${l.month}월 ${l.day}일` + (l.leap ? ' <span class="muted">(윤달 → 평달로 계산)</span>' : '');
+    } else {
+      lm = +$('lm').value; ld = +$('ld').value; if (!lm || !ld) { msg.textContent = '음력 월과 일을 골라 주세요.'; return false; }
+      ly = +$('ly').value || null; head = `음력 ${ly ? ly + '년 ' : ''}${lm}월 ${ld}일`;
+    }
+    const list = Tools.giil(lm, ld, ly, t0, 10);
+    if (!list.length) { msg.textContent = '이 음력 날짜는 앞으로 계산 범위에서 찾을 수 없어요.'; return false; }
+    msg.textContent = ''; $('res').hidden = false; shown = true;
+    const n = list[0], left = n.solar - t0;
+    const rows = list.map((r, i) => `<tr class="${i === 0 ? 'now' : ''}"><td>${D.ko(r.solar)}${r.note ? '<br><small class="muted">' + r.note + '</small>' : ''}</td><td>${D.short(r.eve)}</td><td>${r.jugi != null ? r.jugi + '주기' : ''}</td></tr>`).join('');
+    $('out').innerHTML = `<p class="muted">${head}</p>
+      <div class="big">다음 기일 <em>${D.ko(n.solar)}</em></div>
+      <p>${left === 0 ? '<b>오늘이 기일이에요</b>' : `<b>${left}일</b> 남았어요`} · 제사는 전날 저녁 <b>${D.short(n.eve)}</b></p>
+      <table class="list"><tr><th>양력 기일</th><th>전날 저녁</th><th>${list[0].jugi != null ? '주기' : ''}</th></tr>${rows}</table>`;
+  }
+  $('f').addEventListener('submit', e => { e.preventDefault(); if (render() !== false) $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  ['sdate', 'ly', 'lm', 'ld'].forEach(id => $(id).addEventListener('input', () => { if (shown) render(); }));
+})();
+</script>
+</body>
+</html>
